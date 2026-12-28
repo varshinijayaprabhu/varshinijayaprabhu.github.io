@@ -1,0 +1,1 @@
+function u(a,o){let e=0,i=0,t=a.getPixelRatio();return n=>{if(document.hidden||n>400||(e+=n,++i<50))return;const r=e/i;e=i=0,r>27&&t>.85&&(t=Math.max(.85,t*.86),a.setPixelRatio(t),o())}}export{u as m};

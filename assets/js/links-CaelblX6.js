@@ -1,0 +1,1 @@
+import{b as s}from"./data-C_TcIDHc.js";const o=s.resume,r=["/world/resume-1.webp","/world/resume-2.webp"],n="https://varshinijayaprabhu.github.io/#simple";function m(){const e=document.createElement("a");e.href=o,e.download="Varshini_J_Resume.pdf",document.body.append(e),e.click(),e.remove()}export{n as E,o as a,m as d,r};
