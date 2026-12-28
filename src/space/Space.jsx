@@ -5,23 +5,24 @@ import { FALL } from "../campus/script";
 import { narrator } from "../world/narrate";
 import { hush, pauseSpeech } from "../world/voice";
 import "../world/world.css";
-import { GALAXY, LAST, PLANETS } from "./script";
+import { GALAXY, PLANETS } from "./script";
 import { createHum } from "./sound";
 import "./space.css";
 
 const HOME = ["Varshini's project galaxy", "One planet for every project"];
+const CHOOSE = ["Varshini's project galaxy", "Pick any planet, in any order"];
 
+// The visitor decides which project to open: she only says where they are, then the choices appear.
 // `arriving` is true when the ship has just brought the visitor here.
-// `flight` is a short trip between two planets: { from, to, line }, with the planets counted from 0.
-// With { from, fall: true } the black hole pulls the ship in instead.
-export default function Space({ flight = null, onDone, onReady, onFail, gone = false, arriving = false, arrivingVoice = true }) {
+// `back` is set when they return from a planet: { from, seen }, with the planets counted from 0.
+export default function Space({ back = null, onAim, onFall, onDone, onReady, onFail, gone = false, arriving = false, arrivingVoice = true }) {
   const host = useRef(null);
   const lineRef = useRef(null);
   const sceneRef = useRef(null);
   const hum = useRef(null);
   const voiceOn = useRef(arrivingVoice);
   const pausedRef = useRef(false);
-  const trip = useRef(flight);
+  const pickRef = useRef(() => {});
   const callbacks = useRef({ onDone, onFail });
 
   const [ready, setReady] = useState(false);
@@ -33,7 +34,10 @@ export default function Space({ flight = null, onDone, onReady, onFail, gone = f
     voiceOn.current = voice;
   }, [voice]);
   const [paused, setPaused] = useState(false);
-  const [title, setTitle] = useState(flight?.fall ? ["Back in the galaxy", "The little ship flies itself"] : flight ? [`Flying to ${projects[flight.to].title}`, `Project planet ${flight.to + 1}`] : HOME);
+  const [title, setTitle] = useState(back ? CHOOSE : HOME);
+  const [quick, setQuick] = useState(Boolean(back)); // straight to the choices
+  const [asking, setAsking] = useState(false);
+  const from = back?.from ?? -1;
   const [line, setLine] = useState("");
   const [left, setLeft] = useState(false);
   const [dark, setDark] = useState(false);
@@ -94,13 +98,14 @@ export default function Space({ flight = null, onDone, onReady, onFail, gone = f
     };
   }, [started]);
 
-  const finish = useCallback(() => {
+  // `to` is the number of a planet, "study" or "home".
+  const finish = useCallback((to) => {
     hush();
     setLeft(true);
-    callbacks.current.onDone(voiceOn.current);
+    callbacks.current.onDone(voiceOn.current, to);
   }, []);
 
-  // She shows every planet by herself, then the ship flies on to the first one.
+  // A short welcome, then the galaxy waits until the visitor picks where to go.
   useEffect(() => {
     if (!ready || !started || leaving) return undefined;
     const scene = sceneRef.current;
@@ -119,80 +124,54 @@ export default function Space({ flight = null, onDone, onReady, onFail, gone = f
       await wait(450);
     };
     (async () => {
-      if (trip.current) {
-        const { from, to, line: words, fall } = trip.current;
-        scene.from(from);
-        if (fall) {
-          hum.current?.loop("ship", 0.05);
-          hum.current?.loop("stars", 0.05);
-          await wait(500);
-          scene.show(-1);
-          await say(FALL.out);
-          if (gone) return;
-          setTitle(["Something is wrong", "The ship is drifting"]);
-          scene.pull(1);
-          hum.current?.play("buzz");
-          await say(FALL.pull);
-          if (gone) return;
-          setTitle(["The black hole", "Hold on tight"]);
-          const inside = scene.pull(2);
-          hum.current?.play("pull");
-          hum.current?.play("thunder");
-          hum.current?.loop("ship", 0.16);
-          await Promise.all([say(FALL.dragged), inside]);
-          if (gone) return;
-          setDark(true);
-          await wait(500);
-          if (!gone) finish();
-          return;
-        }
-        hum.current?.loop("ship", 0.06);
-        await wait(500);
-        hum.current?.play("warp");
-        scene.show(to);
-        await say(words);
-        await wait(700);
-        if (!gone) finish();
-        return;
-      }
-      await wait(250);
-      hum.current?.play("warp");
       hum.current?.loop("stars", 0.05);
-      await scene.enter();
-      await say(GALAXY.where);
-      await say(GALAXY.every);
-      for (const [i, p] of projects.entries()) {
-        if (gone) return;
-        if (!PLANETS[p.title]) continue;
-        scene.show(i);
-        setTitle([p.title, p.category]);
-        hum.current?.play("planet");
-        await wait(900);
-        await say(PLANETS[p.title]);
-        await wait(700);
+      if (quick) scene.from(from);
+      else {
+        await wait(250);
+        hum.current?.play("warp");
+        await scene.enter();
+        await say(GALAXY.where);
+        await say(GALAXY.every);
       }
       if (gone) return;
       scene.show(-1);
-      setTitle(HOME);
-      await wait(1300);
+      setTitle(CHOOSE);
+      setLine("Which project would you like to see?");
+      if (lineRef.current) lineRef.current.textContent = "Which project would you like to see?";
+      const to = await new Promise((resolve) => {
+        pickRef.current = resolve;
+        setAsking(true);
+      });
       if (gone) return;
-      scene.wave(true);
-      await say(LAST);
-      scene.wave(false);
+      setAsking(false);
+      if (to === "home") return finish(to);
+      if (to !== "study") {
+        // The ship turns to that planet while its world is being prepared.
+        scene.show(to);
+        setTitle([projects[to].title, projects[to].category]);
+        hum.current?.play("planet");
+        await wait(1300);
+        if (!gone) finish(to);
+        return;
+      }
+      // Not a planet: the black hole pulls the ship in.
+      setTitle(["The black hole", "Hold on tight"]);
+      const inside = scene.pull(2);
+      hum.current?.play("pull");
+      hum.current?.play("thunder");
+      hum.current?.loop("ship", 0.16);
+      await Promise.all([say(FALL.dragged), inside]);
       if (gone) return;
-      // The ship flies on to the first project by itself.
-      scene.show(0);
-      setTitle([projects[0].title, "Next stop"]);
-      hum.current?.play("warp");
-      await wait(1900);
-      if (!gone) finish();
+      setDark(true);
+      await wait(400);
+      if (!gone) finish(to);
     })();
     return () => {
       gone = true;
       hush();
       scene.talk(false);
     };
-  }, [ready, started, leaving, finish]);
+  }, [ready, started, leaving, finish, quick, from]);
 
   // Space bar pauses too, and leaving the browser tab pauses by itself.
   useEffect(() => {
@@ -227,7 +206,7 @@ export default function Space({ flight = null, onDone, onReady, onFail, gone = f
       <div className="w-stage" ref={host} aria-hidden="true" />
       <div className={`w-fade ${dark ? "s-dark" : "s-light"} ${dark || (!ready && !arriving) ? "on" : ""}`} aria-hidden="true" />
       <header className="w-top">
-        <span className="w-pill">{flight?.fall ? "My galaxy" : "My projects"}</span>
+        <span className="w-pill">My projects</span>
         {started && (
           <button className="w-btn soft" aria-pressed={voice} onClick={() => switchVoice(!voice)}>
             Voice: {voice ? "on" : "off"}
@@ -259,14 +238,47 @@ export default function Space({ flight = null, onDone, onReady, onFail, gone = f
           <p className="w-sr" aria-live="polite">
             {line}
           </p>
-          <div className="w-row">
-            <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
-              {paused ? "Continue" : "Pause"}
-            </button>
-            <button className="w-btn soft" onClick={finish}>
-              {flight?.fall ? "Skip the black hole" : flight ? "Skip the flight" : "Skip the galaxy"}
-            </button>
-          </div>
+          {!asking && !leaving && (
+            <div className="w-row">
+              <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
+                {paused ? "Continue" : "Pause"}
+              </button>
+              {title === HOME && (
+                <button
+                  className="w-btn soft"
+                  onClick={() => {
+                    hold(false);
+                    setQuick(true);
+                  }}
+                >
+                  Skip to the projects
+                </button>
+              )}
+            </div>
+          )}
+          {asking && (
+            <div className="w-ask s-ask">
+              <p>Choose a project</p>
+              {projects.map((p, i) =>
+                PLANETS[p.title] ? (
+                  <button key={p.title} className="w-btn" onPointerEnter={() => onAim?.(i)} onFocus={() => onAim?.(i)} onClick={() => pickRef.current(i)}>
+                    {p.title}
+                    {back?.seen.includes(i) && <small>Visited</small>}
+                  </button>
+                ) : null,
+              )}
+              <p>Or move on</p>
+              <button className="w-btn soft" onPointerEnter={() => onAim?.("study")} onClick={() => {
+                onFall?.();
+                pickRef.current("study");
+              }}>
+                Where I studied
+              </button>
+              <button className="w-btn soft" onPointerEnter={() => onAim?.("home")} onClick={() => pickRef.current("home")}>
+                Feedback and resume
+              </button>
+            </div>
+          )}
         </main>
       )}
     </div>

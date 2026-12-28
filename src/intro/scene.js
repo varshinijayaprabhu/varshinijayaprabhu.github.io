@@ -59,7 +59,7 @@ export function makeHouse(k){const g=k.group();
 export async function createIntro(host){
  await Promise.all(['700 40px Poppins','700 40px "Playfair Display"','800 40px "Playfair Display"'].map(f=>document.fonts.load(f)));
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(innerWidth,innerHeight)<600;
- const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
+ const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.3:1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
  const s=new T.Scene(),bg=new T.Color('#121c33');s.background=bg;s.fog=new T.FogExp2('#121c33',.042);
  const cam=new T.PerspectiveCamera(60,1,.05,140);cam.rotation.order='YXZ';
  const sky=new T.HemisphereLight('#8fabf0','#28303a',1.15),moon=new T.DirectionalLight('#9db6ff',1.5);moon.position.set(-12,16,-14);s.add(sky,moon,moon.target);

@@ -1,5 +1,7 @@
 // The staircase to Varshini's room: four flights around a square stairwell, with a certificate at every few steps.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
+import {makePace} from '../planet/pace';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {C,barWindow,chittara,floorArt,goldPlate,lamp,toran} from '../intro/heritage';
 import {makeGuide} from '../world/character';
@@ -14,7 +16,7 @@ const FL=i=>Math.min(3,Math.floor(i/PER)),standX=i=>i<12?-5.7+(i%PER)*3:-6.1+(i-
 export async function createStairs(host,frames){
  await Promise.all(['700 40px Poppins','600 40px Poppins'].map(f=>document.fonts.load(f)));
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(innerWidth,innerHeight)<600;
- const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
+ const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.3:1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
  const s=new T.Scene(),pm=new T.PMREMGenerator(ren),room=new RoomEnvironment();s.environment=pm.fromScene(room,.04).texture;room.dispose();pm.dispose();s.environmentIntensity=.42;s.background=new T.Color('#f3e2c2');s.fog=new T.Fog('#f3e2c2',16,34);
  const cam=new T.PerspectiveCamera(40,1,.1,60),sun=new T.DirectionalLight('#fff1dc',2.1),sky=new T.HemisphereLight('#fff','#c49a86',1.1);sun.castShadow=true;sun.shadow.mapSize.setScalar(small?1024:2048);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,far:26});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;s.add(sun,sun.target,sky);
  const g=new T.Group();s.add(g);const k=makeKit(g,0),br=k.metal(C.brass),lime=k.own(C.lime,{roughness:.95}),ox=k.own(C.oxide,{roughness:.4}),dado=k.own('#b14b36',{roughness:.6}),wood=k.own(C.wood,{roughness:.5});
@@ -62,7 +64,7 @@ export async function createStairs(host,frames){
   const r=first||still?1:dt*3.4;first=false;eye.lerp(wantEye,Math.min(1,r));look.lerp(wantLook,Math.min(1,r));cam.position.copy(eye);if(!still)cam.position.add(put(p.f,mouse.x*.12*(1-zoom),-mouse.y*.06*(1-zoom),0));cam.lookAt(look);
   const u=Math.round(innerHeight*(por?.09:innerHeight<500?.16:.1));if(u!==up){up=u;cam.setViewOffset(innerWidth,innerHeight,0,u,innerWidth,innerHeight)}
   sun.position.copy(put(p.f,p.x-3.5,y+8,1.5));sun.target.position.copy(put(p.f,p.x+.6,y+1,-7.8));k.tick(still?1:t,dt,0);if(draw)ren.render(s,cam)}
- const loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}const dt=Math.min(.05,(ms-last)/1000);last=ms;step(dt)};await ren.compileAsync(s,cam);raf=requestAnimationFrame(loop);
+ const pace=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)pace(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;step(dt)};await ren.compileAsync(s,cam);raf=requestAnimationFrame(loop);
  const walk=to=>new Promise(r=>{near=null;done=r;goal=to});
  return{
   walkTo:i=>walk(stand(i)).then(()=>{near=i}),toDoor:()=>walk(END),

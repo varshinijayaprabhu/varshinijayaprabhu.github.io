@@ -1,6 +1,6 @@
 // World.jsx: Varshini's room. She offers the visitor a seat, sits on the swing and tells her professional summary.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { narrator } from "./narrate";
+import { narrator, skipLine } from "./narrate";
 import { stops } from "./stops";
 import { SUMMARY } from "./summary";
 import { hush, pauseSpeech } from "./voice";
@@ -172,6 +172,15 @@ export default function World({ onFail, onReady, onRide, gone = false, arriving 
           <div className="w-row">
             <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
               {paused ? "Continue" : "Pause"}
+            </button>
+            <button
+              className="w-btn soft"
+              onClick={() => {
+                hold(false);
+                skipLine();
+              }}
+            >
+              Next
             </button>
             <button className="w-btn soft" onClick={finish}>
               Skip to the ride

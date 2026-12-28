@@ -1,5 +1,7 @@
 // The scooty ride: her parking, the road from Hoodi, and a walk around the tech park, laid out on the real map.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
+import {makePace} from '../planet/pace';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {C,barWindow,goldPlate,hipRoof,leafMat,palmGeo,pillar,shrubGeo} from '../intro/heritage';
@@ -22,7 +24,7 @@ const SPOTS={hop:[30,31],crescent:[61,45],tower:[60,41],fountain:[14,49.5],plaza
 export async function createRide(host,{onMove,onButton}={}){
  await Promise.all(['700 40px Poppins','600 40px Poppins'].map(f=>document.fonts.load(f)));
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(innerWidth,innerHeight)<600;
- const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.4:1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
+ const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.3:1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
  const s=new T.Scene(),pm=new T.PMREMGenerator(ren),room=new RoomEnvironment();s.environment=pm.fromScene(room,.04).texture;room.dispose();pm.dispose();s.environmentIntensity=.4;s.background=canvasTex(8,512,(c,W,H)=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#69b1e6');g.addColorStop(.55,'#bfe2f5');g.addColorStop(1,'#f3efe0');c.fillStyle=g;c.fillRect(0,0,W,H)});s.fog=new T.Fog('#d9e8ec',150,520);
  const cam=new T.PerspectiveCamera(46,1,.15,900),sun=new T.DirectionalLight('#fff0d8',2.5),sky=new T.HemisphereLight('#f2f8ff','#c4b798',1.6);sun.castShadow=true;sun.shadow.mapSize.setScalar(small?1024:2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:160});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;s.add(sun,sun.target,sky);
  const g=new T.Group();s.add(g);const k=makeKit(g,0),vc=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide});
@@ -139,7 +141,7 @@ export async function createRide(host,{onMove,onButton}={}){
   // the ship comes down, takes her, then the visitor
   const dark=A<0?0:smooth(0,1.6,A);sun.intensity=2.5*(1-.84*dark);sky.intensity=1.6*(1-.62*dark);s.environmentIntensity=.4*(1-.45*dark);s.backgroundIntensity=1-.86*dark;s.fog.color.copy(fog0).lerp(fog1,dark);if(A>=0){const c=1-Math.pow(1-clamp((A-.7)/2.6,0,1),3),o=smooth(7.1,8.3,A),on=smooth(3.3,3.9,A),X=hx+(RP[0]-.2-hx)*o,Z=hz+(RP[1]+2.3-hz)*o;ship.o.visible=A>.7;ship.o.position.set(X+(1-c)*52,12.6+(1-c)*46+(still?0:Math.sin(t*1.7)*.12),Z-(1-c)*62);ship.o.rotation.z=(1-c)*.45;ship.update(t,on,ship.o.position.y-1.1,still);shipLight.position.set(X,ship.o.position.y-3.5,Z);shipLight.intensity=on*150+c*25}
   k.tick(still?1:t,still?0:dt,0);if(draw)ren.render(s,cam)}
- const loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}const dt=Math.min(.05,(ms-last)/1000);last=ms;step(dt)};
+ const pace=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)pace(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;const q=tempo.rate>1?4:1;for(let i=1;i<=q;i++)step(dt,i===q)};
  const wait=f=>new Promise(r=>{done=r;f()}),path=(...n)=>{walkP=track([[px,pz],...n],2.5);wd=0;face=null};
  // compile everything once so the ride does not stutter when the street appears
  {const p=legA;cam.position.set(p.x,3,p.z);cam.lookAt(p.x+20,3,p.z-10);await ren.compileAsync(s,cam)}raf=requestAnimationFrame(loop);

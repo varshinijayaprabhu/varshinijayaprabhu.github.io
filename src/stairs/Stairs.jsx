@@ -1,6 +1,6 @@
 // Stairs.jsx: Varshini leads the visitor up to her room, stopping at each certificate on the way.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { narrator } from "../world/narrate";
+import { narrator, skipLine } from "../world/narrate";
 import { hush, pauseSpeech } from "../world/voice";
 import "../world/world.css";
 import { FRAMES, HELLO } from "./frames";
@@ -189,6 +189,15 @@ export default function Stairs({ onDone, onReady, onFail, gone = false, arriving
           <div className="w-row">
             <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
               {paused ? "Continue" : "Pause"}
+            </button>
+            <button
+              className="w-btn soft"
+              onClick={() => {
+                hold(false);
+                skipLine();
+              }}
+            >
+              Next
             </button>
             <button className="w-btn soft" onClick={finish}>
               Skip to my room

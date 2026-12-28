@@ -1,5 +1,6 @@
 // The Carbon Pulse world: the ship lands, Varshini walks along the promenade, and every stop explains one part of her project.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {canvasTex,makeGuide} from '../world/character';
 import {makeKit} from '../world/kit';
@@ -103,7 +104,7 @@ export async function createCarbon(host){
   if(tap>0){tap=Math.max(0,tap-D*1.6);const w=guide.root;tapR.position.set(w.position.x+.98,1.62,w.position.z+.15);tapR.quaternion.copy(cam.quaternion);tapR.scale.setScalar(.08+(1-tap)*.75);tapM.opacity=tap}else tapM.opacity=0;
   if(inside)cabin.update(D,t,{aspect:cam.aspect,shift:u,por,wide:down<.35,mouse,bank:still?0:Math.sin(t*.9)*.03*(1-down)});snap=false;k.tick(t,D,0);
   if(draw){ren.render(s,cam);if(inside){ren.autoClear=false;ren.clearDepth();ren.render(cabin.scene,cabin.cam);ren.autoClear=true}}}
- const pace=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)pace(ms-last);const dt=Math.min(.05,(ms-last)/1000);last=ms;step(dt)};await Promise.all([ren.compileAsync(s,cam),ren.compileAsync(cabin.scene,cabin.cam)]);raf=requestAnimationFrame(loop);
+ const pace=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)pace(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;step(dt)};await Promise.all([ren.compileAsync(s,cam),ren.compileAsync(cabin.scene,cabin.cam)]);raf=requestAnimationFrame(loop);
  return{land(){landing=true;return new Promise(r=>{landed=r})},call(){base=guide.root.position.x+(innerWidth<innerHeight?2.3:4.2);come=0;to=guide.root.position.x;G.point=0;return new Promise(r=>{coming=r})},board(){inside=true;guide.root.visible=false;track=null;screen.show(null)},rise(){rising=true;return new Promise(r=>{landed=r})},
   stepOut(){inside=false;landing=false;guide.root.visible=true;shot='pad';snap=true},
   walk(where,view=where){shot=view;track=null;to=(innerWidth<innerHeight&&TALL[where])||(STAND[where]??STOPS[where]);return new Promise(r=>{arrived=r})},view(n){shot=n;track=null;if(n==='app'&&innerWidth<innerHeight)to=TALL.app},

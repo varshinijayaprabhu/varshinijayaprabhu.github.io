@@ -147,7 +147,6 @@ export default function Forecast(props) {
       look="p-sky"
       home={["Landing on ForecastIQ", "Project planet 2"]}
       intro="Islands in the sky, each with its own weather. See how a machine reads the air and predicts what comes next."
-      next="Fly to the next planet"
       load={load}
       walk={walk}
       games={games}

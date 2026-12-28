@@ -1,5 +1,7 @@
 // The project galaxy: a black hole in the middle, the Milky Way all around, and one planet for every project revolving round it.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
+import {makePace} from '../planet/pace';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {canvasTex} from '../world/character';
 import {makeKit} from '../world/kit';
@@ -34,7 +36,7 @@ const turn=(from,to)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from));
 export async function createSpace(host,{projects}){
  await Promise.all([loadSkins(),...['700 40px Poppins','600 40px Poppins'].map(f=>document.fonts.load(f))]);
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(innerWidth,innerHeight)<600;
- const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.4:1.75));ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
+ const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.3:1.5));ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
  const s=new T.Scene(),pm=new T.PMREMGenerator(ren),room=new RoomEnvironment();s.environment=pm.fromScene(room,.04).texture;room.dispose();pm.dispose();s.environmentIntensity=.22;s.background=new T.Color('#030309');
  const cam=new T.PerspectiveCamera(46,1,.1,900),key=new T.DirectionalLight('#fff1dc',2.7),fill=new T.HemisphereLight('#8f9bff','#3a2350',.85);const ember=new T.PointLight('#ff9a4d',3.2,0,0);s.add(key,fill,ember);
  const g=new T.Group();s.add(g);const k=makeKit(g,0),dot=canvasTex(64,64,c=>{const r=c.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,64,64)});
@@ -79,7 +81,7 @@ export async function createSpace(host,{projects}){
   const away=smooth(3.2,7,fly);ship.o.visible=fly<7&&!still;ship.o.position.set(mix(2,46,away*away),mix(4.2,30,away),mix(-16,-60,away)).applyMatrix4(cam.matrixWorld);ship.o.quaternion.copy(cam.quaternion);ship.o.scale.setScalar(smooth(2.2,3.2,fly)||.001);ship.update(t,0,1,still);
   warp.visible=!still&&(fly<3.4||sink===2);warp.position.copy(cam.position);warp.quaternion.copy(cam.quaternion);warp.translateZ((sink===2?sunk*(20+sunk*9):fly*70)%60);warp.material.opacity=sink===2?.7*smooth(1.2,5,sunk):.85*Math.min(1,fly*2+.3)*(1-smooth(2,3.3,fly));snap=false;
   k.tick(t,D,0);if(draw){ren.render(s,cam);ren.autoClear=false;ren.clearDepth();ren.render(cabin.scene,cabin.cam);ren.autoClear=true}}
- const loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}const dt=Math.min(.05,(ms-last)/1000);last=ms;step(dt)};await Promise.all([ren.compileAsync(s,cam),ren.compileAsync(cabin.scene,cabin.cam)]);raf=requestAnimationFrame(loop);
+ const pace=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)pace(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;step(dt)};await Promise.all([ren.compileAsync(s,cam),ren.compileAsync(cabin.scene,cabin.cam)]);raf=requestAnimationFrame(loop);
  return{from(i){shot=i;fly=9;snap=true},enter(){going=true;fly=Math.max(fly,.9);return new Promise(r=>{done=r})},show(i){shot=i},pull(n){sink=n;sunk=0;S0=null;shot=-1;if(n<2)return Promise.resolve();return new Promise(r=>{swallowed=r})},wave(on){G.wave=on?1:0},talk(on){G.talk=on?1:0},hold(on){held=on},
   advance(n){for(let i=1;i<=n;i++)step(1/30,i===n)},info:()=>({shot,sink,r:eye.r,around,at:planets.map(p=>p.at.toArray()),fly,busy:!!done,count:planets.length,still,...ren.info.render,geo:ren.info.memory.geometries,tex:ren.info.memory.textures}),
   dispose(){dead=true;cancelAnimationFrame(raf);removeEventListener('resize',size);removeEventListener('pointermove',move);k.dispose();cabin.dispose();cosmos.dispose();dot.dispose();ren.dispose();ren.domElement.remove()}}}

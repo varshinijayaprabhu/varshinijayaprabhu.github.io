@@ -14,8 +14,8 @@ const SILENT = ["you", "dog"];
 const forever = () => new Promise(() => {});
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// `arriving` starts the story at once, for a visitor who chose it at the entrance. `onHome` tells when they are inside her house.
-export default function Intro({ onDone, onReady, onHome, onFail, gone = false, arriving = false, home = false }) {
+// `arriving` starts the story at once, for a visitor who chose it at the entrance.
+export default function Intro({ onDone, onReady, onFail, gone = false, arriving = false, home = false }) {
   const host = useRef(null);
   const scene = useRef(null);
   const sound = useRef(null);
@@ -48,15 +48,10 @@ export default function Intro({ onDone, onReady, onHome, onFail, gone = false, a
   const [clock, setClock] = useState(false);
   const hours = useRef(null);
   const leftRef = useRef(false);
-  const homeRef = useRef(onHome);
 
   useEffect(() => {
     leftRef.current = gone;
-    homeRef.current = onHome;
-  }, [gone, onHome]);
-  useEffect(() => {
-    if (indoors) homeRef.current?.();
-  }, [indoors]);
+  }, [gone]);
   useEffect(() => {
     if (ready) onReady?.();
   }, [ready, onReady]);

@@ -165,7 +165,6 @@ export default function Aqi(props) {
       look="p-haze"
       home={["Landing on AQI Insight", "Project planet 3"]}
       intro="A smoky city with a secret in its air. See what hides there, and how one number helps people breathe better."
-      next="Fly to the next planet"
       load={load}
       walk={walk}
       games={games}

@@ -2,14 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { projects } from "../data";
 import { createHum } from "../space/sound";
-import { narrator } from "../world/narrate";
+import { narrator, skipLine } from "../world/narrate";
 import { hush, pauseSpeech } from "../world/voice";
 import "../world/world.css";
 import Games from "./Games";
 import "./planet.css";
 
 // `arriving` is true when the ship has just flown here from the galaxy.
-export default function Planet({ project, look, load, walk, intro, home, games, next, more = [], onDone, onReady, onFail, gone = false, arriving = false, arrivingVoice = true }) {
+export default function Planet({ project, look, load, walk, intro, home, games, more = [], onDone, onReady, onFail, gone = false, arriving = false, arrivingVoice = true }) {
   const found = projects.find((p) => p.title === project) || {};
   const config = useRef({ load, walk });
   const host = useRef(null);
@@ -35,7 +35,6 @@ export default function Planet({ project, look, load, walk, intro, home, games, 
   const [left, setLeft] = useState(false);
   const [steam, setSteam] = useState(false);
   const [links, setLinks] = useState(false);
-  const [flying, setFlying] = useState(false);
   const [playing, setPlaying] = useState(false);
 
   // A stage stays on screen, frozen, until the next one is ready; then the two cross over.
@@ -156,24 +155,6 @@ export default function Planet({ project, look, load, walk, intro, home, games, 
     };
   }, [ready, started, leaving]);
 
-  // Their ship comes to pick them up and takes off.
-  const depart = async () => {
-    const scene = sceneRef.current;
-    scene.hold(false);
-    setFlying(true);
-    setTitle(["Back to the ship", "It flies by itself"]);
-    hum.current?.play("arrive");
-    await scene.call();
-    setSteam(true);
-    await new Promise((r) => setTimeout(r, 480));
-    if (!sceneRef.current) return;
-    scene.board();
-    hum.current?.loop("ship", 0.09);
-    setSteam(false);
-    await scene.rise();
-    finish();
-  };
-
   // A game holds the story and gives it back exactly where it was.
   const wasPaused = useRef(false);
   const openGames = () => {
@@ -227,7 +208,7 @@ export default function Planet({ project, look, load, walk, intro, home, games, 
         )}
       </header>
 
-      {started && !flying && (
+      {started && (
         <button className="p-play" onClick={openGames}>
           <b>Play a game</b>
           <span>Only if you like</span>
@@ -260,24 +241,35 @@ export default function Planet({ project, look, load, walk, intro, home, games, 
             {line}
           </p>
           <div className="w-row">
-            {!told && !flying && (
+            {!told && (
               <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
                 {paused ? "Continue" : "Pause"}
               </button>
             )}
-            {!told && !flying && (
+            {!told && (
+              <button
+                className="w-btn soft"
+                onClick={() => {
+                  hold(false);
+                  skipLine();
+                }}
+              >
+                Next
+              </button>
+            )}
+            {!told && (
               <button className="w-btn soft" onClick={finish}>
                 Skip this planet
               </button>
             )}
           </div>
-          {(links || told) && !flying && (
+          {(links || told) && (
           <div className={told ? "w-ask freeze" : "w-ask"}>
             {told && (
               <>
                 <p>Your turn</p>
-                <button className="w-btn" onClick={depart}>
-                  {next}
+                <button className="w-btn" onClick={finish}>
+                  Choose another project
                 </button>
               </>
             )}

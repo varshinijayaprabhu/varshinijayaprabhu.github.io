@@ -1,6 +1,7 @@
 // The Anywhere Door journey: out of the black hole, over Whitefield with bamboo copters, from campus to campus, and home again.
 // Every campus is a scene of its own; an open door shows the next one live, and the view simply walks through it.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {canvasTex,makeGuide} from '../world/character';
 import {makeKit} from '../world/kit';
@@ -94,7 +95,7 @@ export async function createCampus(host){
   ren.render(P.scene,cam)}
  // Everything is prepared before the journey starts, so no campus stutters when it first appears.
  for(const p of places)await ren.compileAsync?.(p.scene,cam).catch(()=>{});
- let warm=0;const keep=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last&&warm>places.length)keep(ms-last);const dt=Math.min(.05,(ms-last)/1000);last=ms;if(warm<places.length){rt.scissorTest=false;ren.setRenderTarget(rt);ren.render(places[warm].scene,cam);ren.setRenderTarget(null)}warm++;step(dt)};raf=requestAnimationFrame(loop);
+ let warm=0;const keep=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last&&warm>places.length)keep(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;if(warm<places.length){rt.scissorTest=false;ren.setRenderTarget(rt);ren.render(places[warm].scene,cam);ren.setRenderTarget(null)}warm++;step(dt)};raf=requestAnimationFrame(loop);
  const cardOn=(name,on)=>{for(const p of places){const c=p.cards.get(name);if(c)c.want=on?1:0}};
  return{gift(n){tunnel.stage(n)},
   fly(){put(0);cur=0;flying=true;snap=true;F.u=0;goal=.5;shot='front'},descend(){goal=1.04;return new Promise(r=>{flown=r})},

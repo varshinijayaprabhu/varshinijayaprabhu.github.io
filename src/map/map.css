@@ -20,3 +20,8 @@
 @media(max-width:700px){.m-open{top:.7rem;right:.7rem;padding:.4rem .85rem .4rem .7rem;font-size:.88rem;min-height:42px}.m-zones{grid-template-columns:1fr}.m-zone ol{flex-wrap:wrap;gap:.8rem .3rem;justify-content:center}.m-zone ol::before{display:none}.m-zone li{flex:0 1 31%}.m-dot{width:56px;height:56px}.m-dot svg{width:29px;height:29px}.m-zone b{font-size:.8rem;padding:.1rem .3rem}}
 @media(max-height:500px) and (orientation:landscape){.m-open{top:.5rem;min-height:40px}.m-dot{width:50px;height:50px}.m-zone ol::before{top:27px}}
 @media(prefers-reduced-motion:reduce){.m-map[open],.m-map [aria-current] .m-dot{animation:none}.m-dot{transition:none}}
+/* the map introduces itself when the 3D begins */
+.m-hello{position:fixed;z-index:5;top:4.6rem;right:1.2rem;width:min(290px,calc(100vw - 1.4rem));display:grid;gap:.55rem;justify-items:end;padding:.85rem 1rem;border-radius:16px;background:#fffaf0;color:#251a45;box-shadow:0 10px 30px #0006;font-family:Poppins,system-ui,sans-serif;animation:m-hello .4s 1s ease-out backwards}.m-hello::before{content:"";position:absolute;top:-8px;right:44px;width:18px;height:18px;background:inherit;transform:rotate(45deg)}.m-hello p{margin:0;font-size:.92rem;line-height:1.45}.m-hello button{min-height:36px;padding:.3rem 1rem;border:0;border-radius:99px;background:#5236b8;color:#fff;font:600 .86rem Poppins,system-ui,sans-serif;cursor:pointer}.m-hello button:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+@keyframes m-hello{from{opacity:0;transform:translateY(-8px)}}
+@media(max-width:640px){.m-hello{right:.7rem;top:4rem}}
+@media(prefers-reduced-motion:reduce){.m-hello{animation:none}}

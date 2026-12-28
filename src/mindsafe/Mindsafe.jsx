@@ -170,7 +170,6 @@ export default function Mindsafe(props) {
       look="p-dusk"
       home={["Landing on MindSafe", "Project planet 4"]}
       intro="A quiet evening garden with one promise: nobody here has to face hurtful things alone."
-      next="Fly to the next planet"
       load={load}
       walk={walk}
       games={games}

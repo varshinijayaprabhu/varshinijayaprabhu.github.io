@@ -1,6 +1,7 @@
 // The stage every new project planet can use: the landing, her walk, the camera, the screens and the ship that comes back.
 // A world only has to bring its stops, its views and something to look at.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {makeGuide} from '../world/character';
 import {makeKit} from '../world/kit';
@@ -41,7 +42,7 @@ export async function createStage(host,{stops,tall,shots,front,pad,follow=[],pag
   if(tap>0){tap=Math.max(0,tap-D*1.6);tapR.position.set(gp.x+.98,1.62,gp.z+.15);tapR.quaternion.copy(cam.quaternion);tapR.scale.setScalar(.08+(1-tap)*.75);tapM.opacity=tap}else tapM.opacity=0;
   if(inside)cabin.update(D,t,{aspect:cam.aspect,shift:u,por,wide:down<.35,mouse,bank:still?0:Math.sin(t*.9)*.03*(1-down)});snap=false;k.tick(t,D,0);
   if(draw){ren.render(s,cam);if(inside){ren.autoClear=false;ren.clearDepth();ren.render(cabin.scene,cabin.cam);ren.autoClear=true}}}
- const keep=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)keep(ms-last);const dt=Math.min(.05,(ms-last)/1000);last=ms;step(dt)};await Promise.all([ren.compileAsync(s,cam),ren.compileAsync(cabin.scene,cabin.cam)]);raf=requestAnimationFrame(loop);
+ const keep=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)keep(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;step(dt)};await Promise.all([ren.compileAsync(s,cam),ren.compileAsync(cabin.scene,cabin.cam)]);raf=requestAnimationFrame(loop);
  return{...world.actions,land(){landing=true;return new Promise(r=>{landed=r})},stepOut(){inside=false;landing=false;guide.root.visible=true;shot='pad';snap=true},
   walk(where,speed=3.9){shot=where;pace=speed;to=(innerWidth<innerHeight&&tall[where])||stops[where];return new Promise(r=>{arrived=r})},view(n){shot=n},
   screen(x,page){active=x;screen.show(page)},hide(){screen.show(null)},tap(){tap=1},

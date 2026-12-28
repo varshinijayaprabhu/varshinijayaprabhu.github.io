@@ -20,7 +20,7 @@ export const VOICE_LINES = [
   { id: "00-next-later", text: LINES.guideNext(false), where: "If they skip your little book" },
   { id: "00-stairs", text: HELLO, where: "At the foot of the stairs" },
   ...CAST_LINES,
-  ...FRAMES.map((f, i) => ({ id: `00-stairs-${number(i)}-${f.id}`, text: f.line, where: `On the stairs: ${f.short}` })),
+  ...FRAMES.map((f) => ({ id: `00-stairs-${number(f.n - 1)}-${f.id}`, text: f.line, where: `On the stairs: ${f.short}` })),
   ...RIDE_LINES,
   ...SPACE_LINES,
   ...CARBON_LINES,

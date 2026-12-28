@@ -1,6 +1,6 @@
 // Ride.jsx: Varshini takes the visitor on her scooty to the tech park where she worked, telling the story as they go.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { narrator } from "../world/narrate";
+import { narrator, skipLine } from "../world/narrate";
 import { hush, pauseSpeech } from "../world/voice";
 import "../world/world.css";
 import { REMOTE } from "../space/script";
@@ -20,7 +20,7 @@ const STEPS = [...Object.keys(RIDE), ...Object.keys(REMOTE)];
 
 // `arriving` is true when the visitor comes straight from her room, so she sets off at once.
 // `remote` skips the ride and begins where the visitor finds the strange remote.
-export default function Ride({ onDone, onReady, onFail, gone = false, arriving = false, arrivingVoice = true, remote = false }) {
+export default function Ride({ onDone, onRemote, onReady, onFail, gone = false, arriving = false, arrivingVoice = true, remote = false }) {
   const host = useRef(null);
   const lineRef = useRef(null);
   const sceneRef = useRef(null);
@@ -304,6 +304,13 @@ export default function Ride({ onDone, onReady, onFail, gone = false, arriving =
     };
   }, [ready, started, leaving, finish, skipped, remote]);
 
+  // The galaxy comes next: it is made ready while the visitor looks at the remote.
+  useEffect(() => {
+    if (!started || part !== "remote") return undefined;
+    const timer = setTimeout(() => onRemote?.(), 600);
+    return () => clearTimeout(timer);
+  }, [started, part, onRemote]);
+
   // Space pauses too, and leaving the browser tab pauses by itself.
   useEffect(() => {
     if (!started) return undefined;
@@ -397,6 +404,15 @@ export default function Ride({ onDone, onReady, onFail, gone = false, arriving =
           <div className="w-row">
             <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
               {paused ? "Continue" : "Pause"}
+            </button>
+            <button
+              className="w-btn soft"
+              onClick={() => {
+                hold(false);
+                skipLine();
+              }}
+            >
+              Next
             </button>
             <button className="w-btn soft" onClick={skip}>
               {part === "remote" ? "Skip" : "Skip the ride"}

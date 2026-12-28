@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { personalInfo } from "../data";
 import { downloadResume, resumeFile } from "../intro/links";
 import { createHum } from "../space/sound";
-import { narrator } from "../world/narrate";
+import { narrator, skipLine } from "../world/narrate";
 import { hush, pauseSpeech } from "../world/voice";
 import "../world/world.css";
 import Feedback from "./Feedback";
@@ -535,6 +535,17 @@ export default function Campus({ home = false, onReady, onFail, gone = false, ar
             {!gift && (
               <button className="w-btn" aria-pressed={paused} onClick={() => hold(!paused)}>
                 {paused ? "Continue" : "Pause"}
+              </button>
+            )}
+            {!gift && (
+              <button
+                className="w-btn soft"
+                onClick={() => {
+                  hold(false);
+                  skipLine();
+                }}
+              >
+                Next
               </button>
             )}
             <button className="w-btn soft" onClick={skip}>

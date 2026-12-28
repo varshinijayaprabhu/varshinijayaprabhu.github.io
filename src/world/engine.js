@@ -1,5 +1,7 @@
 // Runs the 3D tour: camera, guide movement, and loading only the nearby worlds.
 import * as T from 'three';
+import {tempo} from '../world/narrate';
+import {makePace} from '../planet/pace';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {makeGuide} from './character';
 import {makeKit,GAP} from './kit';
@@ -7,7 +9,7 @@ import {builders} from './scenes';
 export async function createTour(host,stops,{onArrive,onLeave,onFade},from=0){
  await Promise.all(['700 40px Poppins','600 40px Poppins'].map(f=>document.fonts.load(f)));
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,small=Math.min(innerWidth,innerHeight)<600;
- const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
+ const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,small?1.3:1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.toneMapping=T.NeutralToneMapping;host.append(ren.domElement);
  const s=new T.Scene(),pm=new T.PMREMGenerator(ren),room=new RoomEnvironment();s.environment=pm.fromScene(room,.04).texture;room.dispose();pm.dispose();s.environmentIntensity=.42;s.background=new T.Color();s.fog=new T.Fog('#fff',15,32);
  const cam=new T.PerspectiveCamera(32,1,.1,80),sun=new T.DirectionalLight('#fff1dc',2.3),sky=new T.HemisphereLight('#fff','#b99a9a',1.05);sun.castShadow=true;sun.shadow.mapSize.setScalar(small?1024:2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-6,far:30});sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;s.add(sun,sun.target,sky);
  const guide=makeGuide(),G=guide.S;s.add(guide.root);
@@ -40,7 +42,7 @@ export async function createTour(host,stops,{onArrive,onLeave,onFade},from=0){
   const p=Math.max(0,Math.min(N-1,camX/GAP)),i=Math.min(N-1,Math.floor(p)),j=Math.min(N-1,i+1);ensure(i);if(p-i>.35)ensure(j);const A=worlds.get(i)?.look||{},B=worlds.get(j)?.look||A,f=p-i;c1.set(A.bg||'#ccc').lerp(c2.set(B.bg||A.bg||'#ccc'),f);s.background.copy(c1);s.fog.color.copy(c1);const dim=(A.dim??1)*(1-f)+(B.dim??1)*f;sun.intensity=2.3*dim;sky.intensity=1.05*dim;s.environmentIntensity=.42*dim;
   for(const[k,w]of worlds)if(Math.abs(k*GAP-camX)<GAP*1.2)w.k.tick(still?1:t,dt,k===cur?held:0);
   s.fog.near=por?27:16.5;s.fog.far=por?47:34;if(draw)ren.render(s,cam)}
- const loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}const dt=Math.min(.05,(ms-last)/1000);last=ms;step(dt)};await ren.compileAsync(s,cam);raf=requestAnimationFrame(loop);
+ const pace=makePace(ren,size),loop=ms=>{if(dead)return;raf=requestAnimationFrame(loop);if(host.closest('.rest')){last=ms;return}if(last)pace(ms-last);const dt=Math.min(.05,(ms-last)/1000*tempo.rate);last=ms;step(dt)};await ren.compileAsync(s,cam);raf=requestAnimationFrame(loop);
  return{
   start(){if(started)return;started=true;x=home(from)-5.6;yaw=1.3;walking=entering=true},
   go(i){if(!started||entering||fading||i<0||i>=N||(i===cur&&!walking))return false;const far=Math.abs(i-cur)>1;onLeave(i);held=0;G.talk=0;clearTimeout(idle);sitting=false;seated?.();seated=null;if(!far){cur=i;ensure(i);walking=true;strolling=false;return true}

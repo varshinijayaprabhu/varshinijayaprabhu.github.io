@@ -1,5 +1,5 @@
-// StoryMap.jsx: the map of the whole story. It opens from every place, once the visitor is inside Varshini's home.
-import { useRef } from "react";
+// StoryMap.jsx: the map of the whole story. It introduces itself when the 3D begins, and opens from every place.
+import { useEffect, useRef, useState } from "react";
 import "./map.css";
 
 // Small drawings for the places that are not planets.
@@ -56,18 +56,34 @@ const ZONES = [
 
 export default function StoryMap({ place, onJump, onQuick }) {
   const box = useRef(null);
+  // A short hello from the map, the first time only.
+  const [hello, setHello] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setHello(false), 12000);
+    return () => clearTimeout(timer);
+  }, []);
+  const open = () => {
+    setHello(false);
+    box.current.showModal();
+  };
   const leave = (then) => () => {
     box.current.close();
     then();
   };
   return (
     <>
-      <button className="m-open" onClick={() => box.current.showModal()} aria-haspopup="dialog">
+      <button className="m-open" onClick={open} aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="m3 6 6-2.5 6 2.5 6-2.5v14.500l-6 2.5-6-2.5-6 2.5zM9 3.500V18M15 6v14.500" />
         </svg>
         Map
       </button>
+      {hello && (
+        <div className="m-hello">
+          <p role="status">This is your map. Use it any time to go straight to her certificates, work, projects or education.</p>
+          <button onClick={() => setHello(false)}>Got it</button>
+        </div>
+      )}
       <dialog className="m-map" ref={box} aria-labelledby="m-title" onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
         <div className="m-in">
           <header>

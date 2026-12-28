@@ -3,14 +3,10 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import "./index.css";
 import "./app.css";
-import { SAY as AQI } from "./aqi/script";
-import { SAY as DATAGUARD } from "./dataguard/script";
-import { SAY as FORECAST } from "./forecast/script";
 import StoryMap from "./map/StoryMap";
-import { SAY as MINDSAFE } from "./mindsafe/script";
 import Welcome from "./start/Welcome";
 
-// How each stage is loaded, and which one comes after it, so that it can be made ready early.
+// How each stage is loaded, and which one comes after it, so that its files can be fetched early.
 const LOAD = {
   intro: () => import("./intro/Intro"),
   stairs: () => import("./stairs/Stairs"),
@@ -24,7 +20,10 @@ const LOAD = {
   dataguard: () => import("./dataguard/Dataguard"),
   study: () => import("./campus/Campus"),
 };
-const AFTER = { intro: "stairs", stairs: "tour", tour: "ride", ride: "space", space: "carbon" };
+// In the galaxy the visitor chooses, and every planet leads back to that choice.
+const AFTER = { intro: "stairs", stairs: "tour", tour: "ride", ride: "space" };
+// The project planets, in the order of ./data.js.
+const PROJECTS = ["carbon", "forecast", "aqi", "mindsafe", "dataguard"];
 // The heavy 3D part of a stage is a file of its own; asking for it early saves the visitor the wait.
 const HEAVY = {
   stairs: () => import("./stairs/scene"),
@@ -38,20 +37,13 @@ const HEAVY = {
   dataguard: () => import("./dataguard/scene"),
   study: () => import("./campus/scene"),
 };
+const fetchStage = (name) => {
+  LOAD[name]();
+  HEAVY[name]?.();
+};
 const STAGE = Object.fromEntries(Object.entries(LOAD).map(([name, load]) => [name, lazy(load)]));
-const Flight = STAGE.space;
 const ClassicApp = lazy(() => import("./ClassicApp"));
 const QuickView = lazy(() => import("./start/QuickView"));
-
-// The flights between the project planets, counted from 0 in the order of ./data.js.
-const FLIGHTS = {
-  forecast: { from: 0, to: 1, line: FORECAST.fly },
-  aqi: { from: 1, to: 2, line: AQI.fly },
-  mindsafe: { from: 2, to: 3, line: MINDSAFE.fly },
-  dataguard: { from: 3, to: 4, line: DATAGUARD.fly },
-  // Not a planet: the black hole pulls the ship in.
-  study: { from: 4, fall: true },
-};
 
 const SIMPLE_LINKS = ["#simple", "#hero", "#about", "#skills", "#projects", "#publications", "#education", "#experience", "#certifications", "#contact"];
 // Addresses that open a part of the story: [stage, what it should know].
@@ -87,34 +79,32 @@ const look = () => {
   if (PLACES[hash]) return hasWebGL() ? "story" : "quick";
   return "door";
 };
-// The place that comes after this one, and what it should know.
-const follow = ({ name, props }) => {
-  if (props.flight) return [props.to];
-  const flight = { carbon: "forecast", forecast: "aqi", aqi: "mindsafe", mindsafe: "dataguard", dataguard: "study" }[name];
-  return flight ? ["space", { flight: FLIGHTS[flight], to: flight }] : [AFTER[name]];
-};
 let count = 0;
 const stage = (name, props = {}) => ({ name, props, id: ++count });
 
 function Story({ first, onQuick }) {
-  // What is on screen, and what is being prepared behind it.
+  // What is on screen, and what is coming in behind it.
   const [now, setNow] = useState(first);
   const [next, setNext] = useState(null);
   const [readyId, setReadyId] = useState(0);
   const [shown, setShown] = useState(false);
   const [slow, setSlow] = useState(false);
-  const [mapOn, setMapOn] = useState(first.name !== "intro" || Boolean(first.props.home));
   const voice = useRef(true);
 
-  // A place that was prepared in advance only has to be let go; anything else is made now.
   const go = useCallback((name, props) => {
     setShown(false);
-    setNext((n) => (n?.props.hold && n.name === name && n.props.to === props.to && !props.remote && !props.home ? { ...n, props } : stage(name, props)));
+    setNext((n) => (n?.props.hold && n.name === name && !props.home ? { ...n, props } : stage(name, props)));
   }, []);
+  // Builds a place out of sight, at a moment when a short stutter is not noticed. Devices with little memory only fetch its files.
+  const prepare = useCallback((name) => {
+    fetchStage(name);
+    if ((navigator.deviceMemory || 8) >= 4) setNext((n) => n || stage(name, { hold: true }));
+  }, []);
+  const prepareGalaxy = useCallback(() => prepare("space"), [prepare]);
 
   const nextId = next?.id;
   const arrived = useCallback(() => setReadyId(nextId), [nextId]);
-  // `moving`: the visitor is on the way to the next place, not just enjoying this one.
+  // `moving`: the visitor is on the way to the next place, and it is not just being prepared.
   const moving = Boolean(next) && !next.props.hold;
   const swap = moving && readyId === nextId;
 
@@ -126,7 +116,6 @@ function Story({ first, onQuick }) {
       setNow(next);
       setNext(null);
       setShown(false);
-      if (next.name !== "intro") setMapOn(true);
     }, 320);
     return () => {
       clearTimeout(show);
@@ -143,24 +132,14 @@ function Story({ first, onQuick }) {
     };
   }, [moving, swap]);
 
-  // Get the following place ready while this one is still playing. Devices with little memory only fetch its files.
-  const indoors = now.name !== "intro" || mapOn;
+  // Fetch the files of the following place while this one plays. Its world is only built when it is needed,
+  // because building it early makes the place on screen stutter.
   useEffect(() => {
-    if (next || !indoors) return undefined;
-    const [name, props] = follow(now);
+    const name = AFTER[now.name];
     if (!name) return undefined;
-    const small = (navigator.deviceMemory || 8) < 4;
-    const timer = setTimeout(
-      () => {
-        if (small && !now.props.flight) {
-          LOAD[name]();
-          HEAVY[name]?.();
-        } else setNext(stage(name, { ...props, hold: true }));
-      },
-      now.props.flight ? 0 : 8000,
-    );
+    const timer = setTimeout(() => fetchStage(name), 6000);
     return () => clearTimeout(timer);
-  }, [now, next, indoors]);
+  }, [now]);
 
   useEffect(() => {
     const onHash = () => {
@@ -175,48 +154,56 @@ function Story({ first, onQuick }) {
   const move = useCallback(
     (name, props, on) => {
       voice.current = on;
-      const hash = HASH[props?.flight ? "" : name];
+      const hash = props.home ? "#home" : HASH[name];
       if (hash) window.history.replaceState(null, "", hash);
       go(name, { ...props, auto: true, voice: on });
     },
     [go],
   );
-  const fly = (to) => (on) => move("space", { flight: FLIGHTS[to], to }, on);
+  // From the galaxy the visitor goes where they like; a planet always brings them back to the choice.
+  const seen = useRef([]);
+  const leaveGalaxy = (on, to) => {
+    if (to === "home") return move("study", { home: true }, on);
+    return move(PROJECTS[to] || "study", {}, on);
+  };
+  const aim = (to) => fetchStage(PROJECTS[to] || "study");
+  const backToGalaxy = (on) => {
+    const from = PROJECTS.indexOf(now.name);
+    if (!seen.current.includes(from)) seen.current.push(from);
+    move("space", { back: { from, seen: [...seen.current] } }, on);
+  };
 
   // What happens when each stage is over.
   const over = {
     intro: (on) => move("stairs", {}, on),
     stairs: (on) => move("tour", {}, on),
     ride: (on) => move("space", {}, on),
-    space: (on) => move("carbon", {}, on),
-    carbon: fly("forecast"),
-    forecast: fly("aqi"),
-    aqi: fly("mindsafe"),
-    mindsafe: fly("dataguard"),
-    dataguard: fly("study"),
+    space: leaveGalaxy,
+    ...Object.fromEntries(PROJECTS.map((name) => [name, backToGalaxy])),
   };
 
   const draw = ({ name, props, id }, old, ready) => {
     const shared = { onReady: ready, onFail: fail, gone: old };
-    if (name === "intro") return <STAGE.intro key={id} {...shared} arriving={props.arriving || props.auto || props.home} home={props.home} onHome={() => setMapOn(true)} onDone={over.intro} />;
+    if (name === "intro") return <STAGE.intro key={id} {...shared} arriving={props.arriving || props.auto || props.home} home={props.home} onDone={over.intro} />;
     if (name === "tour")
       return <STAGE.tour key={id} {...shared} arriving={Boolean(props.auto)} arrivingVoice={props.voice} onRide={(on) => move("ride", {}, on)} />;
-    const Stage = props.flight ? Flight : STAGE[name];
+    const Stage = STAGE[name];
     return (
       <Stage
         key={id}
         {...shared}
-        {...(props.flight ? { flight: props.flight } : {})}
+        {...(name === "space" ? { back: props.back, onAim: aim, onFall: () => prepare("study") } : {})}
+        {...(name === "ride" ? { onRemote: prepareGalaxy } : {})}
         {...(props.remote ? { remote: true } : {})}
         {...(props.home ? { home: true } : {})}
         arriving={Boolean(props.auto)}
         arrivingVoice={props.voice}
-        onDone={props.flight ? (on) => move(props.to, {}, on) : over[name]}
+        onDone={over[name]}
       />
     );
   };
 
-  const place = now.props.flight ? "space" : now.props.remote ? "remote" : now.props.home ? (now.name === "intro" ? "house" : "home") : now.name;
+  const place = now.props.remote ? "remote" : now.props.home ? (now.name === "intro" ? "house" : "home") : now.name;
   const jump = (hash) => {
     const [name, props] = PLACES[hash];
     window.history.replaceState(null, "", hash);
@@ -224,7 +211,7 @@ function Story({ first, onQuick }) {
   };
 
   return (
-    <div className={mapOn ? "a-story has-map" : "a-story"}>
+    <div className="a-story has-map">
       {[now, next].map((s, i) =>
         s ? (
           <div key={s.id} className={`a-layer ${i ? (shown ? "in" : moving ? "wait" : "wait rest") : ""}`} inert={i ? !shown : moving}>
@@ -233,7 +220,7 @@ function Story({ first, onQuick }) {
         ) : null,
       )}
       {slow && <Waiting small />}
-      {mapOn && <StoryMap place={place} onJump={jump} onQuick={onQuick} />}
+      <StoryMap place={place} onJump={jump} onQuick={onQuick} />
     </div>
   );
 }

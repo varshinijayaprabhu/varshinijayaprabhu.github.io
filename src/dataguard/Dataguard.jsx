@@ -154,7 +154,6 @@ export default function Dataguard(props) {
       look="p-gem"
       home={["Landing on DataGuard", "Project planet 5"]}
       intro="A crystal valley where data is treasure, and a little dragon keeps it clean and safe."
-      next="Continue the story"
       load={load}
       walk={walk}
       games={games}

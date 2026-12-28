@@ -162,7 +162,6 @@ export default function Carbon(props) {
       look="c-city"
       home={["Landing on Carbon Pulse", "Project planet 1"]}
       intro="A whole city that shows how much carbon dioxide every vehicle gives out, and how a machine can predict it."
-      next="Fly to the next planet"
       load={load}
       walk={walk}
       games={games}
