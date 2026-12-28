@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-content">
         <p className="footer-text">
-          Designed & Built by <span className="gradient-text">Varshini j</span>
+          Designed & Built by <span className="gradient-text">Varshini J</span>
         </p>
         <div className="footer-socials">
           <a

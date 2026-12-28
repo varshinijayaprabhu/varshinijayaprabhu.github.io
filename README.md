@@ -20,12 +20,12 @@ A professional portfolio website designed to showcase my journey as a Machine Le
 
 - 🎨 Interactive animated background with particle effects
 - ⚡ Smooth framer-motion animations and micro-interactions
-- 🗂️ Filterable project showcase with live links
+- 🗂️ Project timeline with code and live demo links
 - 📜 Publications & research section
 - 🏢 Work experience timeline
 - 🎓 Education section with institution cards
 - 🏆 Certifications carousel slideshow
-- 📬 Functional contact form
+- 📬 Contact section with email, GitHub and LinkedIn links
 - 📱 Fully responsive design
 
 ---
@@ -37,12 +37,12 @@ A professional portfolio website designed to showcase my journey as a Machine Le
 | **Hero** | Animated landing with name, tagline, and CTA buttons |
 | **About** | Professional summary and background |
 | **Skills** | Tech stack displayed in a categorized icon grid |
-| **Projects** | Filterable cards with GitHub/live links |
+| **Projects** | Timeline cards with GitHub/live links |
 | **Publications** | Research papers and technical publications |
 | **Education** | Academic background — School, BCA, MCA |
 | **Experience** | Internship and work timeline |
 | **Certifications** | Slideshow carousel of all certifications |
-| **Contact** | Email contact form |
+| **Contact** | Email, GitHub and LinkedIn links |
 
 ---
 
@@ -50,8 +50,8 @@ A professional portfolio website designed to showcase my journey as a Machine Le
 
 | Institution | Qualification | Year |
 |---|---|---|
-| CMR Institute of Technology (CMRIT) | MCA — Masters of Computer Application | 2024–2026 (Ongoing) |
-| Krupanidhi Degree College | BCA — Bachelor of Computer Application (CGPA: 9.15) | 2021–2024 |
+| CMR Institute of Technology (CMRIT) | MCA — Masters of Computer Application | 2024–2026 |
+| Krupanidhi Degree College | BCA — Bachelor of Computer Application (CGPA: 9.16) | 2021–2024 |
 | Ujjval Vidyalaya School & Composite PU College | Schooling & Pre-University | 2019 / 2021 |
 
 ---
@@ -71,8 +71,6 @@ A professional portfolio website designed to showcase my journey as a Machine Le
 
 **Libraries:**
 - Framer Motion — Animations
-- tsParticles — Interactive background
-- Lottie React — Lottie animations
 - `@fontsource` — Self-hosted fonts (Poppins, Playfair Display, Outfit)
 
 ---
@@ -128,11 +126,11 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 # Build the production bundle
 npm run build
 
-# Deploy to GitHub Pages (pushes dist/ to main branch)
-npx gh-pages -d dist -b main
+# Build and deploy to GitHub Pages (pushes dist/ to the gh-pages branch)
+npm run deploy
 ```
 
-> **Note:** Since this is a GitHub user site (`username.github.io`), GitHub Pages serves from the root of the `main` branch. The deploy command above pushes the compiled `dist/` folder directly to `main`.
+> **Note:** Source code lives on `main`. The compiled site is served from the `gh-pages` branch. Never deploy `dist/` to `main`, as that would replace the source code.
 
 ---
 

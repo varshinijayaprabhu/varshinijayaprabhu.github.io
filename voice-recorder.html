@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Record Varshini's voice</title>
+    <style>
+      body { margin: 0; background: #f8edd6; color: #2b1a10; font: 1.05rem/1.55 Poppins, system-ui, sans-serif; }
+      main { max-width: 820px; margin: auto; padding: 2rem 1.2rem 6rem; }
+      h1 { font-size: 2rem; line-height: 1.2; }
+      button { min-height: 44px; padding: 0.5rem 1.2rem; border: 0; border-radius: 99px; background: #ead9b6; color: #3d2413; font: 600 1rem inherit; font-family: inherit; cursor: pointer; }
+      button.main { background: #a33f2c; color: #fff; }
+      button.on { background: #c9182b; color: #fff; }
+      button:disabled { opacity: 0.45; cursor: default; }
+      button:focus-visible { outline: 3px solid #2f4a9a; outline-offset: 2px; }
+      #bar { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; padding: 0.9rem 0; background: #f8edd6; }
+      li { padding: 1.1rem 0; border-top: 1px solid #d9c49a; }
+      ol { list-style: none; padding: 0; }
+      small { color: #8a3f1c; font-weight: 600; }
+      li p { margin: 0.2rem 0 0.7rem; font-size: 1.2rem; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+      .done { color: #2b7a3d; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Record your voice</h1>
+      <p>Press Record, read the line aloud, then press Stop. Listen, and record again if you like. Nothing leaves this computer.</p>
+      <div id="bar">
+        <button id="folder" class="main">Choose where to save</button>
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <p id="note" aria-live="polite">Choose the folder <b>Desktop / portfolio / src / voice</b>, so the site uses your voice straight away.</p>
+      <ol id="lines"></ol>
+    </main>
+    <script type="module" src="/tools/voice-recorder.js"></script>
+  </body>
+</html>

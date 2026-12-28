@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import { education, degrees } from "../data";
+import { education, degrees, trainings } from "../data";
 
 export default function Education() {
   const [selectedDegree, setSelectedDegree] = useState(null);
@@ -84,7 +84,7 @@ export default function Education() {
                     <line x1="11" y1="8" x2="11" y2="14"/>
                     <line x1="8" y1="11" x2="14" y2="11"/>
                   </svg>
-                  <span>View Degree Certificate</span>
+                  <span>View Course Completion Certificate</span>
                 </div>
               </div>
               <div className="degree-info">
@@ -95,6 +95,12 @@ export default function Education() {
                 <p className="degree-title-full">{deg.title}</p>
                 <p className="degree-college">🏛️ {deg.institution}</p>
                 <p className="degree-univ">🎓 {deg.university}</p>
+                {deg.degree.startsWith("BCA") &&
+                  trainings.map((t) => (
+                    <p className="degree-univ" key={t.company}>
+                      🛠️ {t.role}, for the internship course: {t.company} ({t.duration})
+                    </p>
+                  ))}
                 <span className="degree-duration">🗓️ {deg.duration}</span>
               </div>
             </motion.div>

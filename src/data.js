@@ -1,17 +1,16 @@
 // data.js
 export const personalInfo = {
   name: "Varshini J",
-  tagline: "I Design and develop Machine Learning & Full Stack application",
+  tagline: "I design and develop Full Stack, Data Engineering & Machine Learning applications",
   email: "varshini.j.512004@gmail.com",
   github: "https://github.com/varshinijayaprabhu",
   linkedin: "https://www.linkedin.com/in/varshinij2004/",
-  resume:
-    "https://drive.google.com/file/d/1FWzj9jQXXP9jMjbxO_8TPxql-dbaj30l/view?usp=sharing",
+  resume: "/VARSHINI_RESUME.pdf",
 };
 
 export const aboutText = [
-  "I have a strong background in machine learning, data analysis, and data-driven application development.",
-  "My experience includes building predictive models, performing exploratory data analysis, and designing scalable software solutions around real-world datasets.",
+  "I work across full stack development, data engineering and machine learning.",
+  "My experience includes building full stack applications with React, Node.js and Python, preparing data on Microsoft Fabric with medallion architecture and semantic models, and training predictive models on real-world datasets.",
   "I enjoy solving complex problems by combining analytical thinking with well-structured backend and application logic.",
   "I am motivated by building reliable, impactful systems that transform data into meaningful insights.",
 ];
@@ -68,6 +67,7 @@ export const skills = [
   {
     name: "Express",
     category: "Backend",
+    invert: true,
     icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg",
   },
   {
@@ -78,6 +78,7 @@ export const skills = [
   {
     name: "GitHub",
     category: "Tools",
+    invert: true,
     icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg",
   },
   {
@@ -93,6 +94,7 @@ export const skills = [
   {
     name: "Render",
     category: "Deployment",
+    invert: true,
     icon: "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/render.svg",
   },
   {
@@ -129,6 +131,7 @@ export const skills = [
   {
     name: "GitHub Pages",
     category: "Deployment",
+    invert: true,
     icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg",
   },
   {
@@ -331,25 +334,29 @@ export const experiences = [
   {
     company: "Bandhan Technologies, Bengaluru",
     role: "Software Development Intern",
-    duration: "April 2026 – Present",
+    duration: "April 2026 – October 2026",
     description:
-      "As a Software Development Intern in the Microsoft Practice team, I contribute to enterprise cloud modernization and application development projects using Microsoft Azure, Azure Synapse Analytics, and Microsoft Fabric. I work on full-stack web applications, data engineering, and cloud migration solutions by developing scalable applications with React.js, Node.js, Express.js, PostgreSQL, and REST APIs. My experience includes implementing data ingestion and analytics workflows, supporting migration assessments, and working with modern data architectures, semantic models, and business intelligence solutions while collaborating in an Agile development environment.",
+      "As a Software Development Intern in the Microsoft Practice team, I contributed to enterprise cloud modernization and application development projects using Microsoft Azure, Azure Synapse Analytics, and Microsoft Fabric. I worked on full-stack web applications, data engineering, and cloud migration solutions by developing scalable applications with React.js, Node.js, Express.js, PostgreSQL, and REST APIs. My experience included implementing data ingestion and analytics workflows, supporting migration assessments, and working with modern data architectures, semantic models, and business intelligence solutions while collaborating in an Agile development environment.",
     icon: "💻",
   },
   {
     company: "Gesix Solutions Private Limited",
-    role: "Full Stack Intern",
+    role: "GeoAI Full Stack Intern",
     duration: "February 2026 - May 2026",
     description:
-      "Currently leading the 'Data Quality and Trustability' project team, where I architect and develop scalable full-stack solutions to ensure organizational data integrity. My role involves managing the complete development lifecycle, from high-performance React frontends to robust Flask backends. I lead a team of developers to implement automated data validation frameworks and real-time remediation systems, focusing on building high-trust data architectures that meet modern enterprise standards for reliability and compliance.",
+      "Led the 'Data Quality and Trustability' project team, where I architected and developed scalable full-stack solutions to ensure organizational data integrity. My role involved managing the complete development lifecycle, from high-performance React frontends to robust Flask backends. I led a team of developers to implement automated data validation frameworks and real-time remediation systems, focusing on building high-trust data architectures that meet modern enterprise standards for reliability and compliance.",
     icon: "🚀",
   },
+];
+
+// Short-term training for the BCA internship course. Shown as learning, not as work experience.
+export const trainings = [
   {
     company: "Prinston Smart Engineers",
-    role: "Machine Learning Intern",
+    role: "Short-term machine learning training",
     duration: "May 2024 - June 2024",
     description:
-      "During this intensive machine learning internship, I was trained on end-to-end ML methodologies, from data collection and preprocessing to model deployment. I was assigned the 'Carbon Pulse' problem statement, where I developed a robust CO₂ emission prediction platform. This project involved extensive exploratory data analysis (EDA), feature engineering on engine and fuel consumption datasets, and the implementation of regression algorithms to achieve high prediction accuracy. The experience culminated in the successful integration of the ML model into a functional web application, showcasing the practical application of AI in environmental analytics.",
+      "During this short-term machine learning training, taken as the internship course of my BCA, I was trained on end-to-end ML methodologies, from data collection and preprocessing to model deployment. I was assigned the 'Carbon Pulse' problem statement, where I developed a robust CO₂ emission prediction platform. This project involved extensive exploratory data analysis (EDA), feature engineering on engine and fuel consumption datasets, and the implementation of regression algorithms to achieve high prediction accuracy. The experience culminated in the successful integration of the ML model into a functional web application, showcasing the practical application of AI in environmental analytics.",
     icon: "💼",
   },
 ];
@@ -357,10 +364,22 @@ export const experiences = [
 export const certifications = [
   {
     title: "Certificate of Internship",
+    issuer: "Bandhan Technologies Private Limited",
+    fullName: "Bandhan Technologies Internship Completion",
+    description:
+      "Awarded for successfully completing a six-month internship in the Software Department of Bandhan Technologies Private Limited, formerly Genisys Information Systems (6 April 2026 - 6 October 2026).",
+    date: "October 2026",
+    type: "Internship",
+    icon: "🎓",
+    color: "#7c3f98",
+    image: "/BANDHAN.jpg",
+  },
+  {
+    title: "Certificate of Internship",
     issuer: "Gesix Solutions Private Limited",
     fullName: "GESIX Full Stack Development Internship Completion",
     description:
-      "Awarded for successfully completing the Full Stack Internship at Gesix Solutions Private Limited, leading key initiatives in full-stack architecture, real-time remediation systems, and data quality frameworks.",
+      "Awarded for successfully completing a 90-day internship as a GeoAI Full Stack Intern at Gesix Solutions Private Limited (2 February 2026 - 4 May 2026), working on the development of full-stack AI-enabled applications.",
     date: "2026",
     type: "Internship",
     icon: "🎓",
@@ -494,7 +513,7 @@ export const certifications = [
     issuer: "Prinston Smart Engineers",
     fullName: "Internship in Machine Learning",
     description:
-      "Awarded for completion of the internship in Machine Learning at Prinston Smart Engineers (May 2024 - June 2024).",
+      "Awarded for completion of the internship in Machine Learning at Prinston Smart Engineers (May 2024 - June 2024). This was a short-term training that completed the internship course of my BCA.",
     date: "June 2024",
     type: "Internship",
     icon: "🎓",
@@ -557,7 +576,7 @@ export const education = [
     institution: "CMR Institute of Technology (CMRIT)",
     degree: "Masters of Computer Application (MCA)",
     duration: "2024 - 2026",
-    grade: "Current CGPA: 9.36",
+    grade: "CGPA: 9.36",
     image: "/CMRIT.jpeg",
     icon: "🎓",
   },

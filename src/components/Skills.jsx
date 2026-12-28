@@ -75,7 +75,7 @@ export default function Skills() {
               <img
                 src={skill.icon}
                 alt={skill.name}
-                className="skill-logo"
+                className={`skill-logo${skill.invert ? " invert" : ""}`}
                 loading="lazy"
               />
             </div>

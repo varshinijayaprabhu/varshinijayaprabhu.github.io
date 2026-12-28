@@ -18,7 +18,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           "react-core": ["react", "react-dom"],
-          animation: ["framer-motion"],
           particles: ["tsparticles", "react-tsparticles"],
           lottie: ["lottie-react"],
         },

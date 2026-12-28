@@ -1,0 +1,37 @@
+// What pocket-sized Varshini says on the scooty ride and at the tech park. Work details come from her own account of both internships.
+export const RIDE = {
+  parking: "This is my scooty! Helmet on, and hop on behind me. I'll show you where I worked.",
+  map: "Look, this is Bengaluru. My Gesix internship was hybrid: I worked from home, and went in for the evaluations. And that pin is Bandhan Technologies, near ITPL Main Road.",
+  hoodi: "Off we go! That's the metro at Hoodi. While we ride, let me tell you about Gesix Solutions.",
+  gesix: "I started there on February 2nd, 2026, as a GeoAI Full Stack Intern. I got it through the VTU portal.",
+  roundOne: "In the first round, I had to build a portfolio. That gave me hands-on practice with React.",
+  lighthouse: "I also had to make it fast, and check it with Lighthouse. So I learned front end work, and how to optimise an application.",
+  team: "Then we were grouped into different projects. I led our team for the Data Quality and Trustability framework.",
+  problem: "The problem came from Gesix. Data arrives from many different sources, and it has to be refined before anyone can trust it.",
+  built: "So our application takes the data in, checks it in seven categories, cleans it, and gives back a clear output.",
+  review: "We went in person for the evaluations, and they checked the status of the product each time.",
+  live: "The code is on GitHub, and the app is live on Hugging Face. You'll meet it soon. It's called DataGuard!",
+  chosen: "Then about twenty of us, from different teams, presented our work to Genisys, which is now Bandhan Technologies. And I was selected for the next internship!",
+  road: "Now we're on the main road towards ITPL. My next internship was right here, in person!",
+  gate: "Here we are, Prestige Shantiniketan! That's the mall, and the offices are just behind it.",
+  walk: "We are here! See that long, curved building? It is part of this tech park too.",
+  tower: "And this is Tower C! Bandhan Technologies is up there, on the 11th floor. This is the location I worked at.",
+  bandhan: "I was a Software Development Intern here for six months, in the Microsoft Practice team, from April 6th to October 6th, 2026.",
+  platform: "My first project was a data platform for AI, on Microsoft Fabric. The idea was to make data ready for AI solutions.",
+  sources: "We brought in data from different sources, like APIs and web scraping, and followed the medallion architecture.",
+  bronze: "First comes the bronze layer. All the raw data is kept here, together in one place.",
+  silver: "Then the silver layer, where we refined it. We fixed the names, removed repeats, and filled missing values from related attributes, instead of deleting them.",
+  gold: "And then the gold layer, where the data is finally in the shape we need.",
+  semantic: "On top of it, we made a semantic model. I learned to plan fact and dimension tables, in a star schema.",
+  agent: "From that model, we built a dashboard, and an AI agent in Fabric, which was also connected to Power BI.",
+  migration: "My second project was the Synapse to Fabric migration. It helps companies move their whole data platform from Azure Synapse to Microsoft Fabric.",
+  planner: "I worked on a full stack application that plans that migration, and carries it out.",
+  both: "It needed full stack development and data engineering together, and different managers mentored me on the way.",
+  end: "So that is where I worked! But my story is not over yet. There is so much more to show you!",
+};
+
+export const RIDE_LINES = Object.entries(RIDE).map(([id, text], n) => ({
+  id: `01-ride-${String(n + 1).padStart(2, "0")}-${id}`,
+  text,
+  where: "The scooty ride",
+}));

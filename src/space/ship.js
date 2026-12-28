@@ -1,0 +1,36 @@
+// The strange remote with its one button, and the spaceship it calls.
+import * as T from 'three';
+import {canvasTex} from '../world/character';
+// Faces +z and stands upright; about half a metre tall.
+export function makeRemote(k,p){const o=k.group(0,0,0,p),dark=k.own('#23262f',{roughness:.45,metalness:.3}),brass=k.metal('#d9a441');
+ k.box(o,.25,.5,.07,dark,0,0,0,.05);k.box(o,.27,.05,.08,brass,0,.225,0,.02);k.box(o,.27,.05,.08,brass,0,-.225,0,.02);k.cyl(o,.009,.012,.2,brass,.08,.34,0,10);k.ball(o,.022,'*#7dffea',.08,.45,0,14);
+ k.cyl(o,.092,.098,.035,brass,0,-.02,.036,36).rotation.x=1.571;const red=new T.MeshStandardMaterial({color:'#e8271f',emissive:'#ff2a1a',emissiveIntensity:.5,roughness:.25}),btn=k.cyl(o,.07,.076,.05,red,0,-.02,.062,36);btn.rotation.x=1.571;
+ const led=k.ball(o,.017,new T.MeshBasicMaterial({color:'#ff4030'}),0,.135,.036,14);for(let i=0;i<3;i++)k.box(o,.12,.008,.01,'#0e1016',0,-.13-i*.02,.036,.003);
+ return{o,btn,update(t,down,still){const b=still?1:.5+.5*Math.sin(t*5);red.emissiveIntensity=down?1.6:.25+b*.75;btn.position.z=down?.046:.062;led.material.color.setRGB(1,.2+b*.5,.15)}}}
+// A saucer with brass trim, warm windows and a glowing hatch underneath
+export function makeShip(k,p,R=6.4){const o=k.group(0,0,0,p),hull=k.own('#8b8fb0',{roughness:.3,metalness:.55}),low=k.own('#4c4f78',{roughness:.4,metalness:.5}),brass=k.metal('#e0ae42'),v=a=>a.map(q=>new T.Vector2(...q));
+ k.add(o,new T.LatheGeometry(v([[R*.26,1.5],[R*.45,1.25],[R*.8,.55],[R,.08]]),72),hull).material.side=T.DoubleSide;k.add(o,new T.LatheGeometry(v([[R,.08],[R*.84,-.5],[R*.5,-.95],[R*.3,-1.02]]),72),low).material.side=T.DoubleSide;
+ k.ring(o,R,.17,brass,0,.08,0).rotation.x=1.571;k.ring(o,R*.31,.12,brass,0,-1.03,0).rotation.x=1.571;
+ k.add(o,new T.SphereGeometry(R*.3,36,18,0,6.284,0,1.571),new T.MeshStandardMaterial({color:'#9ff3ff',emissive:'#48c8e8',emissiveIntensity:.5,transparent:true,opacity:.72,roughness:.1}),0,1.42,0,false);k.ring(o,R*.29,.1,brass,0,1.5,0).rotation.x=1.571;
+ const hatch=new T.MeshBasicMaterial({color:'#dffcff',fog:false,toneMapped:false});k.cyl(o,R*.29,R*.29,.06,hatch,0,-1.0,0,48);
+ const lamps=k.group(0,0,0,o),L=Array.from({length:16},(_,i)=>{const a=i/16*6.283,m=new T.MeshBasicMaterial({color:'#ffd36b',fog:false});const b=k.ball(lamps,.2,m,Math.cos(a)*R*.9,-.32,Math.sin(a)*R*.9,14);b.castShadow=false;return m});for(let i=0;i<12;i++){const a=i/12*6.283;const w=k.ball(o,.24,'*#ffe9ad',Math.cos(a)*R*.62,.98,Math.sin(a)*R*.62,14);w.scale.y=.55;w.castShadow=false}
+ // the pulling beam, brightest near the hatch
+ const fade=canvasTex(8,256,(c,W,H)=>{const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(200,255,250,.95)');g.addColorStop(.6,'rgba(130,240,235,.42)');g.addColorStop(1,'rgba(110,225,235,.16)');c.fillStyle=g;c.fillRect(0,0,W,H)}),beam=k.group(0,-1.05,0,o),BM=[];
+ for(const[a,b,q]of[[R*.27,R*.42,.3],[R*.17,R*.27,.26]]){const m=new T.MeshBasicMaterial({map:fade,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false});const c=k.add(beam,new T.CylinderGeometry(a,b,1,48,1,true).translate(0,-.5,0),m,0,0,0,false);c.receiveShadow=false;BM.push([m,q])}
+ const rings=Array.from({length:5},()=>{const m=new T.MeshBasicMaterial({color:'#c9fffa',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}),r=k.ring(o,1,.025,m,0,0,0);r.rotation.x=1.571;r.castShadow=false;return[r,m]});
+ return{o,update(t,on,drop,still){o.rotation.y=still?0:t*.35;L.forEach((m,i)=>m.color.set((Math.floor(still?0:t*2.2)+i)%4?'#ffd36b':'#ff6d8d'));beam.scale.y=Math.max(.01,drop);BM.forEach(([m,q])=>m.opacity=on*q);rings.forEach(([r,m],i)=>{const u=still?i/5:(t*.42+i/5)%1;r.position.y=-1.05-drop*(1-u);r.scale.setScalar(R*(.41-.14*u));m.opacity=on*.75*Math.sin(u*3.14)})}}}
+// The small glass-domed ship seen from outside, once it has landed: no wheel, two seats and a little screen face in front.
+export function makePod(k,p){const o=k.group(0,0,0,p),hull=k.own('#e9e6f5',{roughness:.28,metalness:.35}),low=k.own('#5b55a0',{roughness:.35,metalness:.45}),brass=k.metal('#e0ae42'),pad=k.own('#7a5cc9',{roughness:.8}),v=a=>new T.SplineCurve(a.map(q=>new T.Vector2(...q))).getPoints(40);
+ k.add(o,new T.LatheGeometry(v([[1.42,.56],[1.4,.72],[1.28,.88],[1.08,.98],[.99,.95],[.93,.8]]),72),hull).material.side=T.DoubleSide;k.add(o,new T.LatheGeometry(v([[.01,-.24],[.45,-.21],[.92,-.02],[1.27,.28],[1.42,.56]]),72),low);
+ k.add(o,new T.LatheGeometry(v([[.93,.8],[.82,.3],[.6,-.04],[.01,-.08]]),48),k.own('#2b2746',{side:T.DoubleSide}));k.ring(o,1.425,.045,brass,0,.56,0).rotation.x=1.571;k.ring(o,1.06,.035,brass,0,.985,0).rotation.x=1.571;
+ k.box(o,.95,.2,.7,pad,0,.62,-.1,.09);const back=k.box(o,.98,.95,.2,pad,0,1.12,-.55,.1);back.rotation.x=-.12;
+ // lights that run round the rim, as if the ship were thinking
+ const L=Array.from({length:20},(_,i)=>{const a=i/20*6.283,m=new T.MeshBasicMaterial({color:'#7dffea'}),b=k.ball(o,.042,m,Math.sin(a)*1.3,.865,Math.cos(a)*1.3,12);b.castShadow=false;return m});
+ // its screen face looks where the ship is going
+ const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const face=k.group(0,.37,1.32,o);face.rotation.x=.62;k.box(face,.86,.36,.1,brass,0,0,0,.05);k.box(face,.8,.3,.1,'#0d1022',0,0,.02,.04);const scr=k.panel(face,.76,.285,new T.MeshBasicMaterial({map:tex,toneMapped:false}),0,0,.073);scr.castShadow=false;
+ let was='';const draw=(x,shut)=>{const id=x.toFixed(1)+shut;if(id===was)return;was=id;g.fillStyle='#0d1022';g.fillRect(0,0,512,192);g.fillStyle='#7dffea';for(const s of[-1,1]){g.beginPath();g.roundRect(256+s*92+x*46-32,shut?90:46,64,shut?12:100,shut?6:30);g.fill()}tex.needsUpdate=true};
+ // small engines on both sides, and a blinking aerial at the back
+ const fire=new T.MeshBasicMaterial({color:'#8fe9ff',transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false}),F=[-1,1].map(s=>{const e=k.group(s*1.42,.42,-.1,o);const b=k.add(e,new T.CapsuleGeometry(.17,.3,10,24),hull);b.scale.z=1.1;k.cyl(e,.13,.17,.1,brass,0,-.32,0,24);const f=k.add(e,new T.ConeGeometry(.115,.55,20,1,true).translate(0,-.275,0),fire,0,-.36,0,false);return f});F.forEach(f=>{f.geometry.rotateX(Math.PI);f.geometry.translate(0,-.55,0)});
+ k.cyl(o,.014,.02,.75,brass,.62,1.3,-.72,10);const tip=new T.MeshBasicMaterial({color:'#ff6d8d'});k.ball(o,.055,tip,.62,1.7,-.72,16);const glow=k.puffs(1,o)[0];glow.material.color.set('#6fdcff');glow.material.blending=T.AdditiveBlending;glow.material.opacity=.3;glow.position.set(0,-.35,-.3);glow.scale.set(3.6,1.7,1);
+ const lid=k.add(o,new T.SphereGeometry(1.05,40,20,0,6.284,0,1.571),new T.MeshStandardMaterial({color:'#bfeaff',transparent:true,opacity:.24,roughness:.05,metalness:.3,depthWrite:false}),0,.98,0,false);lid.scale.y=1.05;for(const a of[0,1.571]){const r=k.ring(o,1.06,.022,brass,0,.98,0,Math.PI);r.rotation.y=a;r.scale.y=1.05}
+ return{o,update(t,look,still){draw(still?look*.8:look*.8+Math.sin(t*.8)*.25,!still&&t%3.7<.14);L.forEach((m,i)=>m.color.set((i+Math.floor(still?0:t*7))%10<3?'#7dffea':'#3c6f8f'));F.forEach((f,i)=>f.scale.y=still?1:.85+.3*Math.abs(Math.sin(t*11+i*2)*Math.sin(t*7.3+i)));tip.color.set(still||t%1.4<.7?'#ff6d8d':'#5a2436')}}}

@@ -888,6 +888,10 @@ section {
   filter: drop-shadow(0 0 8px rgba(145, 94, 255, 0.3));
 }
 
+.skill-logo.invert {
+  filter: invert(1);
+}
+
 .skill-card:hover .skill-icon-wrapper {
   transform: scale(1.1) rotate(5deg);
   box-shadow: 0 0 25px rgba(145, 94, 255, 0.3);
@@ -1873,7 +1877,7 @@ section {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1150px) {
   .nav-links {
     position: fixed;
     top: 70px;
@@ -1895,7 +1899,9 @@ section {
   .nav-toggle {
     display: flex;
   }
+}
 
+@media (max-width: 768px) {
   .hero-buttons {
     flex-direction: column;
     align-items: center;
@@ -1934,3 +1940,13 @@ section {
     padding: 1rem;
   }
 }
+
+/* Keep slide-in animations from widening the page on phones */
+#root {
+  overflow-x: clip;
+}
+
+/* 3D tour: link from the simple version */
+
+.open-world{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;padding:.75rem 1.3rem;border-radius:99px;background:#5236b8;color:#fff;font-weight:600;text-decoration:none;box-shadow:0 8px 24px #0006}
+
